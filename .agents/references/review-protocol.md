@@ -29,7 +29,7 @@ Beyond the floor, choose perspectives from what the diff actually does:
 - **Economic/incentive safety** — minting, double-spend, inflation, misattribution, where value is allocated.
 - **Accessibility** — important state and action identifiable without visual coordinates.
 
-Do not summon extra reviewers or rounds beyond this floor just to satisfy a number. A permission check needs Authority/permission and Persistence/format on top of the floor; most ordinary tier-2 changes need only the floor.
+The floor is a coverage obligation, not a worker count. Group closely related perspectives that can be checked from the same bounded context in one independent discovery pass. Keep distinct high-risk questions independent where combining them would hide a failure path. Do not seed discovery with another reviewer's conclusions. A permission check needs Authority/permission and Persistence/format on top of the floor; most ordinary tier-2 changes need only the floor. Name every perspective covered in the handoff, including grouped perspectives with no findings.
 
 **A correction is not a lower bar.** "This is the fix" is a label, not evidence. A wrong correction propagates as fast as the original error. The reviewer verifies against the **original evidence** (the reproduction, the raw inputs, the observed failure on base) — not against the PR description or the commit message. Check that the claimed change is the actual diff. Fail-before on base still applies.
 
@@ -54,7 +54,7 @@ A useful finding contains:
 - the affected invariant; and
 - whether it belongs to the current contract.
 
-A finding is a hypothesis until someone else reproduces it. Confirmed means a **different** reviewer walked a concrete failure path: inputs, state, and the wrong result. A model's own confidence is not that evidence and must not be used as a filter; a second independent pass is. The verifier must actively seek counterevidence in guards, preconditions, callers, and platform contracts.
+A finding is a hypothesis until someone else reproduces it. Confirmed means a **different** reviewer walked a concrete failure path: inputs, state, and the wrong result. A model's own confidence is not that evidence and must not be used as a filter; a second independent pass is. The verifier must actively seek counterevidence in guards, preconditions, callers, and platform contracts. Give the verifier the finding, exact revision, affected invariant, and falsification question, not the original review transcript. The verifier answers that question; do not restart general discovery or recursively verify its answers. If necessary, ask the coordinator for a separate investigation rather than silently widening the verification scope.
 
 ### Mutation testing: budgeted, not swept
 
@@ -94,16 +94,32 @@ New work discovered in review — a missing hole, a third copy of a pattern, a b
 
 ## Stop on a rule, not on fatigue
 
-A round **ends the change** when each of its confirmed findings is either a product defect now fixed, or a test-only gap recorded as a follow-up. Nothing else keeps the change open.
+A review converges only when the exact frozen candidate has accounted for every required perspective and required acceptance proof, every confirmed finding dispositioned, no unresolved confirmed blocker, and passing affected gates. Missing or failing required proof blocks integration even if the correction touches only tests.
 
-Classify every confirmed finding as **product** or **test-only** before deciding whether to repair it here. A defect in the code users run is product. A gap in a test, a fixture, or a checker's own regressions is test-only: record it as a follow-up with an owner and merge. **Findings about the tests of the tests do not open a new round.**
+Classify confirmed findings as **product** or **test-only** separately from their integration obligation. Every confirmed product defect violating the accepted contract is a blocker until repaired or the responsible human authorizes a changed contract; a follow-up or disposition cannot waive an inherited acceptance obligation. Product blockers and required regression debt stay in the repair loop. An optional gap in a test, fixture, or checker's own regressions is a test-only follow-up with an owner; findings about the tests of the tests do not open a new round unless they invalidate required proof. Independent work gets its own disposition. Plausible concerns do not themselves block integration.
 
 Convergence:
 
-1. Resolve every concrete in-scope blocker and required regression-debt item.
-2. Review the current candidate with perspectives appropriate to the final diff.
-3. Repair confirmed in-scope **product** blockers, rerun affected tests, and review the repaired tip. A repair that touches only tests or fixtures does not start a fresh round.
-4. Merge after the first complete round whose confirmed findings are all fixed product defects or recorded test-only follow-ups. Stop then; do not add confidence rounds.
+1. Freeze the tip and complete discovery and verification for all selected perspectives. If the tip moves during the round, discard the incomplete round.
+2. If any same-contract blocker or required proof is unresolved, issue a repair handoff. Do not land from this round.
+3. Repair, run affected tests, and freeze the new tip. Product changes require a new review round; a required test-only correction requires review of the changed test and proof on the new tip (and fresh full review for tier 3); renew affected product checks if their premises change. Optional test-only follow-ups require no candidate change or new round.
+4. Stop after the first complete review of the current exact candidate that satisfies the integration gate. Never add a confidence round solely because the previous round found defects.
+
+### Incremental evidence pilot
+
+Default to a fresh full review of each new production candidate. A consuming repo may explicitly opt into incremental review for tier 2, provisionally measuring savings and post-merge regressions against full review. Tier 3 always requires a fresh full review.
+
+For each perspective covered at a previous completed round, a candidate of the pilot may carry forward only supporting evidence, not the old verdict. Record the original reviewed revision, perspective, invariant, concrete evidence locator, and validity premises (including semantic dependencies and external contracts relied upon). At the new exact tip, independently inspect the complete final diff and intervening changes; revalidate the evidence against those premises and record the reason each still holds. A non-overlapping path alone proves nothing. Re-review affected perspectives, new risks and corrections; account for the entire perspective floor at the current tip. Re-run required acceptance proof and affected gates. The reviewer deciding integration records a new verdict at the exact tip.
+
+If any premise is uncertain, the contract, base, authority, required proof or risk changes, or the previous evidence is incomplete, use a fresh full review instead. Do not carry evidence forward from an incomplete round, across stacked units, or on the strength of an implementer's assertion. Stop the pilot if rework or missed regressions suggest weaker proof; an efficiency measurement is not permission to waive a gate.
+
+| Situation | Required next step |
+| --- | --- |
+| Confirmed product blocker repaired | Verify correction against original evidence; full round or eligible pilot revalidation on the repaired tip. |
+| Only optional test-only debt recorded | Stop if the current candidate otherwise passes the integration gate. |
+| Named acceptance regression missing | Block; supply and verify proof at the new tip. |
+| Dependency behavior changed outside a reviewed file | Re-review affected perspective; full round if continued validity is uncertain. |
+| Tier-3 correction, however small | Fresh full review; the correction inherits the original blast radius. |
 
 If the same defect repeats, change strategy or narrow the change rather than repeating identical review. If the patch keeps growing, split or redesign it rather than hiding findings.
 
@@ -115,11 +131,11 @@ An integration verdict (`SAFE TO INTEGRATE`, `INTEGRATE AFTER FIXES`, `DO NOT IN
 
 Land only when:
 
-- the current candidate has a converged review with no unresolved confirmed finding;
+- the current candidate has a converged review with every required perspective accounted for and every confirmed finding dispositioned, and no unresolved confirmed blocker or required regression debt;
 - the named regression fails on base and passes on tip, for a fix;
 - affected local and CI gates pass at that tip;
 - each accepted feature or fix is one squashed commit, and distinct features are not combined;
-- the binding's land rule is satisfied ([GitHub squash](../bindings/github.md) carrying the reviewed tip, or [fast-forward to the reviewed tip](../bindings/pyramid.md));
+- the binding's land rule is satisfied ([GitHub squash](../bindings/github.md) carrying the reviewed tip, including its [target and result checks](../bindings/github.md#land-rule), or [fast-forward to the reviewed tip](../bindings/pyramid.md));
 - evidence, terminal ownership events, and cleanup are recorded after integration.
 
 If main later exposes a regression, fix it forward with a focused test and review.
@@ -128,4 +144,4 @@ If main later exposes a regression, fix it forward with a focused test and revie
 
 State delegated checks as ordinary, bounded repository correctness work. Name the repository and exact revision, the files or functions to inspect, the local input/state/interleaving, the expected invariant, and the evidence to return. Start the reviewer or verifier in a fresh context without the parent conversation.
 
-A delegation that ends without evidence produces no finding. Mark it `scheduling_failed`, do not resume that worker, and rebuild the same authorized check in a fresh context while other independent work continues.
+A delegation that ends without evidence produces no finding. Follow [parallel coordination](parallel-coordination.md#coordination-topology) for its wait-set state, execution outcome and fresh-context retry; do not resume it.

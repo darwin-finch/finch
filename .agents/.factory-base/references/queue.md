@@ -65,7 +65,7 @@ Record per change, in the terminal claim comment or the pull request:
 - wall clock from packet to merge;
 - rework after merge.
 
-Five data points are enough to tell whether the tiers are set right. If risky changes keep merging with zero product findings, the tier is too heavy. If trivial changes keep coming back as rework, it is too light.
+Compare like risk tiers and task kinds alongside [execution evidence](execution-evidence.md), including observation coverage. Zero findings alone do not show a review was unnecessary; use post-merge rework, investigation cost and additional evidence to evaluate policy.
 
 ## Replacing the ranking function
 

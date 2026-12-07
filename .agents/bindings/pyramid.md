@@ -18,6 +18,8 @@ This binding substitutes tracker verbs when `.agents/binding` sets `tracker: pyr
 
 When a consuming repository opts into [boundary-load evidence](../references/boundary-load.md), store the separate `software-factory/boundary-load-evidence/v1` artifact with `pyr evidence`; keep the URI and label on the item. It is terminal evidence, not points, readiness, or ownership state.
 
+For [execution evidence](../references/execution-evidence.md) and [portable lifecycle handoffs](../references/lifecycle-handoffs.md), record handoff references with `pyr say` and execution evidence with `pyr evidence`. Use immutable evidence locators; never embed these records in work claims. The existing publication and ownership rules apply.
+
 ## Verbs
 
 - `pyr ls <query>` / `pyr show <ref>` / `pyr history <ref>` — inspect

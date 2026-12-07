@@ -26,7 +26,7 @@ Missing acceptance criteria or owner means `NEEDS_SPECIFICATION`, not merely low
 
 ## Author the contract, at strong lane
 
-An item is not `READY` on a list of extracted fields alone. Author or complete its compact [solution contract](../../references/solution-contract.md) here, before dispatch — do not leave that to `$implement`, which may run at `default` or `cheap` lane and must not plan its own work. Tag this step `strong` lane.
+An item is not `READY` on a list of extracted fields alone. Author or complete its compact [solution contract](../../references/solution-contract.md) here, before dispatch — do not leave that to `$implement`, which may run at `default` or `cheap` lane and must not plan its own work. Tag this step `strong` lane. Apply [proportional contract review](../../references/solution-contract.md#proportional-contract-review) before emitting the packet; have the dispatcher schedule any required independent critique if this session cannot do so.
 
 Build the contract from whatever evidence already exists on the item rather than re-deriving it from a blank slate: ticket-creation body and Notes, a review-filed finding's failure/correction/regression/invariant fields, audit evidence, or a contract `$coordinate` already started. A ticket filed from a `$review` finding already carries contract-grade evidence — elevate it into the contract's shape, do not discard it and start over.
 

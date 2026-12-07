@@ -22,7 +22,7 @@ xAI caches a byte-identical *prefix* of the messages array (sticky routing via `
 
 Do this:
 
-- Repair the same ticket with `resume_from` the implementer, not a new agent. That reuses the worker's prefix.
+- Repair the same ticket with `resume_from` the implementer when reachable and supported; otherwise reconstruct the bounded repair from the [portable handoff](lifecycle-handoffs.md) and reconcile ownership.
 - Point at skills by path. Do not paste `SKILL.md` into the packet.
 - Keep the packet *header* identical for every `$implement` worker (skill path, tracker, efficiency, do-not-merge). Unique fields (issue, SHA, scope) come last, so a future harness that moves cwd out of the system prefix can hit.
 

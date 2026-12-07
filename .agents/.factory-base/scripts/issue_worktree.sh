@@ -24,6 +24,7 @@ case $ACTION in
         BASE=${3:-HEAD}
         mkdir -p "$ROOT/.worktrees"
         git worktree add -b "$BRANCH" "$DIR" "$BASE" >&2
+        printf 'Register the local workspace record before editing or dispatching: .agents/references/local-workspace-state.md\n' >&2
         printf '%s\n' "$DIR"
         ;;
     remove)

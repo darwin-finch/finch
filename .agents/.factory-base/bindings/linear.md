@@ -28,6 +28,8 @@ Install: `linear auth login`, then `linear config` in the repo (writes `.linear.
 
 When a consuming repository opts into [boundary-load evidence](../references/boundary-load.md), attach or link the separate `software-factory/boundary-load-evidence/v1` JSON in the terminal issue comment or pull request. Do not embed it in `work-claim:v1`.
 
+For [execution evidence](../references/execution-evidence.md) and [portable lifecycle handoffs](../references/lifecycle-handoffs.md), attach or link records in the issue comment or pull request. Use immutable evidence locators; never embed these records in work claims. The existing publication and ownership rules apply.
+
 ## Tool: install and auth
 
 ```sh

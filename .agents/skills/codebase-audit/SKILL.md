@@ -31,6 +31,7 @@ Walk modules, not files. For each subtree that claims to be a boundary (a direct
 - **Collapsed seam?** Was a durable record flattened (boolean for a known enum, string for an identity, one-to-one for a relationship the product already treats as many) in a way that a *currently accepted* next feature would have to migrate? Cite that feature. Hypothetical plugins are not seams.
 - **Chunkability?** Functions or types that cannot be held in working memory, globals that couple otherwise independent pieces, directories that import in a cycle.
 - **Leftover scaffolding?** Compatibility layers, feature flags, or adapters with no owner, no successor, and no removal trigger.
+- **Unlanded infrastructure?** Remote state prefixes or live resources with no root on the default branch, untracked infrastructure in checkouts, missing ignore rules for state files and saved plans ([live mutations](../../references/live-mutations.md)).
 
 ## What not to look for
 

@@ -18,6 +18,8 @@ Skills speak this binding when `.agents/binding` sets `tracker: github` (the def
 
 When a consuming repository opts into [boundary-load evidence](../references/boundary-load.md), post or link the separate `software-factory/boundary-load-evidence/v1` JSON from the terminal issue comment or pull request. Do not place it inside `work-claim:v1`; ownership parsers must remain unaffected. The emitter reports locally and never posts by itself.
 
+For [execution evidence](../references/execution-evidence.md) and [portable lifecycle handoffs](../references/lifecycle-handoffs.md), attach or link records in the issue comment or pull request. Use immutable evidence locators; never embed these records in work claims. The existing publication and ownership rules apply.
+
 ## Scripts
 
 - `.agents/scripts/ticket_poset.py` reads open issues and native `blockedBy` edges, prints dependency waves. Pass `--repo owner/name` (defaults to `gh repo view`).
@@ -65,6 +67,11 @@ Review the candidate that will land. GitHub's squash button rewrites SHAs; that 
 If a consuming repo treats commit identity as evidence (see [pyramid.md](pyramid.md)), it must not use this land rule.
 
 GitHub's native [Stacked Pull Requests](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs) feature auto-retargets the next PR in a stack on merge — but only when the PRs are backed by that formal stack (created via its own tooling; merging one through the ordinary REST/CLI merge path errors, asking for the async stack-merge API instead). An ordinary pull request whose `--base` simply happens to be another branch is not that — `gh pr create --base <branch>`, which is what a coordinator or `$implement` worker normally does, never creates a formal stack. `gh pr merge --delete-branch` deletes the head branch immediately, and for an ordinary (non-formal-stack) base relationship GitHub does not retarget the dependent pull request to the default branch — it closes it, irrecoverably. Land or retarget every dependent pull request before deleting a branch anything else is based on; see [work-claims.md](../references/work-claims.md#post-integration-synchronization-and-cleanup).
+
+**Check the target before every merge, and the result after it.** GitHub merges a pull request into whatever its base branch currently is, and it reports success. When a stacked parent has landed but its branch was kept, the dependent pull request still targets the parent's leftover branch. Merging it then lands nothing on the default branch.
+- **Before merging:** confirm that `gh pr view <n> --json baseRefName` is the default branch (or the integration branch the land intends). If the base is another pull request's branch and that pull request has merged, retarget first with `gh pr edit <n> --base <default>`. Then confirm the reviewed tip is unchanged and the merge is still clean.
+- **After merging:** follow [pre-fetch preservation](../references/work-claims.md#pre-fetch-preservation), fetch without pruning, and confirm `gh pr view <n> --json state,mergeCommit` shows `MERGED` and that `mergeCommit.oid` is an ancestor of `origin/<default>`. With this binding's squash land, the reviewed tip itself never reaches the default branch. Instead, confirm the squash commit's tree equals the tree that was verified. A repository that lands with merge commits or fast-forward can also confirm `git merge-base --is-ancestor <reviewed tip> origin/<default>`. When several pull requests land together after a combined verification, confirm that `origin/<default>^{tree}` equals the verified tree.
+- **If either check fails, stop landing.** Restore the verified state forward, for example by opening a pull request from the same unchanged head against the default branch. Don't rewrite history.
 
 ## Publishing boundary
 

@@ -27,6 +27,12 @@ The contract should be readable without a protocol decoder. Link supporting evid
 
 For an item discovered by `$review` or `$codebase-audit`, build the contract from the originating finding's own evidence (the concrete failure, the simplest coherent correction, the regression, the affected invariant) rather than re-deriving it from scratch.
 
+## Proportional contract review
+
+Check the contract before production edits (before dispatch when delegated), including direct and self-authored contracts, not hypothetical code. The author checks the accepted outcome, non-goals, authority, affected boundaries, invariants and outcome-appropriate proof. An ordinary bounded change with an established approach needs no separate plan-review agent when these are clear. When tier 2 has uncertain interfaces or dependencies, ask an independent reviewer to critique only those decisions. Tier 3 requires independent strong-lane criticism of its high-reversal-cost decisions and proof, including the shape questions where relevant.
+
+Reviewers identify material omissions, conflicting assumptions, unaccepted decisions, or a simpler coherent solution that preserves the outcome and proof. Record the concern, evidence or premise, and disposition in the contract; do not restate the plan or enumerate speculative risks reserved for candidate review. Resolve material concerns, and independently recheck decisions whose premises changed. Stop when the required decisions and proof are explicit and material concerns are dispositioned; open a new check only for changed premises or new evidence, not confidence or stylistic iterations. Return unresolved authority, product or scope questions to the responsible human. The contract is not approval of an implementation.
+
 ## Change control
 
 If implementation discovers a materially different outcome, boundary, authority need, or risk, stop and get the responsible person's decision before expanding production work. Small clarifications that do not alter those things can be recorded directly without restarting the whole process.
