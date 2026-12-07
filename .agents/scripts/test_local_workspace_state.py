@@ -50,11 +50,18 @@ def record() -> dict[str, object]:
 def main() -> int:
     schema = json.loads(SCHEMA.read_text())
     Draft202012Validator.check_schema(schema)
+    assert "date-time" in FormatChecker.checkers, "Install jsonschema[format] for calendar validation"
     validator = Draft202012Validator(schema, format_checker=FormatChecker())
     assert not list(validator.iter_errors(record()))
 
     mutations = (
         ("base", "b" * 41),
+        ("base", SHA + "\n"),
+        ("remote_recovery_ref", "origin:refs/heads/issue-1\n"),
+        ("created_at", "2026-10-01T10:00:00+01:99"),
+        ("created_at", "2026-02-30T10:00:00Z"),
+        ("created_at", "2026-10-01T10:00:00+01:00"),
+        ("remote_recovery_ref", "origin:refs/heads/topic+note"),
         ("durable_commit", "b" * 63),
         ("created_at", "2026-10-01 10:00:00Z"),
         ("remote_recovery_ref", "none"),
@@ -105,6 +112,12 @@ def main() -> int:
     for path in (r"\\server\share\dir\\child", r"\\server\share\dir//child"):
         candidate["repository"] = path
         assert list(validator.iter_errors(candidate)), path
+    for path in (r"C:\.. ", r"\\?\C:\.. ", r"\\server\share\.. ", "C:/dir\\child", "\\\\server\n\\share\\dir", "\\\\server\\sh\x00are\\dir"):
+        candidate["repository"] = path
+        assert list(validator.iter_errors(candidate)), path
+    for path in (r"C:\repo\child", "C:/repo/child", r"\\server\share\dir", "/repo/child"):
+        candidate["repository"] = path
+        assert not list(validator.iter_errors(candidate)), path
     print("ok")
     return 0
 

@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Software Factory execution evidence v1",
+  "oneOf": [
+    { "$ref": "#/$defs/intent" },
+    { "$ref": "#/$defs/terminal" }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}(?![\\s\\S])"
+    },
+    "locator": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[^\\r\\n\\t]+(?![\\s\\S])"
+    },
+    "modelId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+~-]{0,255}(?![\\s\\S])"
+    },
+    "modelIdentity": { "enum": ["concrete", "alias", "unknown"] },
+    "intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema", "event", "attempt_id", "task_id", "item", "stage", "harness",
+        "requested_lane", "resolved_model", "model_identity", "resolution", "timestamp"
+      ],
+      "properties": {
+        "schema": { "const": "software-factory/execution-evidence/v1" },
+        "event": { "const": "intent" },
+        "attempt_id": { "$ref": "#/$defs/identifier" },
+        "task_id": { "$ref": "#/$defs/identifier" },
+        "item": { "$ref": "#/$defs/locator" },
+        "claim_id": { "$ref": "#/$defs/identifier" },
+        "stage": {
+          "enum": [
+            "intake", "grooming", "contract_authoring", "contract_review",
+            "implementation", "review", "finding_verification", "repair",
+            "integration", "audit", "investigation"
+          ]
+        },
+        "risk_tier": { "enum": [1, 2, 3] },
+        "harness": { "$ref": "#/$defs/identifier" },
+        "requested_lane": { "enum": ["cheap", "default", "strong", "not_applicable"] },
+        "resolved_model": { "oneOf": [{"$ref": "#/$defs/modelId"}, {"type": "null"}] },
+        "model_identity": { "$ref": "#/$defs/modelIdentity" },
+        "resolution": { "enum": ["explicit", "inherited", "unavailable"] },
+        "resumes_attempt": { "$ref": "#/$defs/identifier" },
+        "inherited_history": { "type": ["boolean", "null"] },
+        "reasoning_effort": { "$ref": "#/$defs/identifier" },
+        "agent_role": { "$ref": "#/$defs/identifier" },
+        "candidate": { "type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})(?![\\s\\S])" },
+        "contract_revision": { "$ref": "#/$defs/locator" },
+        "round_id": { "$ref": "#/$defs/identifier" },
+        "perspectives": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "finding_id": { "$ref": "#/$defs/identifier" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "model_identity": { "const": "unknown" } } },
+          "then": { "properties": { "resolved_model": { "type": "null" } } },
+          "else": { "properties": { "resolved_model": { "$ref": "#/$defs/modelId" } } }
+        },
+        {
+          "if": { "properties": { "resolution": { "const": "unavailable" } } },
+          "then": { "properties": { "model_identity": { "const": "unknown" } } }
+        }
+      ]
+    },
+    "terminal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "event", "attempt_id", "timestamp", "outcome", "model"],
+      "properties": {
+        "schema": { "const": "software-factory/execution-evidence/v1" },
+        "event": { "const": "terminal" },
+        "attempt_id": { "$ref": "#/$defs/identifier" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "outcome": { "enum": ["completed", "failed", "scheduling_failed", "cancelled"] },
+        "model": { "$ref": "#/$defs/modelObservation" },
+        "metrics": { "$ref": "#/$defs/metrics" },
+        "finding_disposition": {
+          "enum": ["confirmed_product", "confirmed_test_only", "disproved", "plausible"]
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "outcome": { "const": "scheduling_failed" } } },
+          "then": {
+            "properties": {
+              "model": { "properties": { "source": { "const": "not_observed" } } },
+              "metrics": {
+                "properties": {
+                  "counters": {
+                    "properties": {
+                      "input_tokens": { "const": 0 },
+                      "cached_input_tokens": { "const": 0 },
+                      "output_tokens": { "const": 0 },
+                      "reasoning_tokens": { "const": 0 },
+                      "model_invocations": { "const": 0 },
+                      "tool_invocations": { "const": 0 },
+                      "context_resets": { "const": 0 }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "modelObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "id", "identity", "provenance"],
+      "properties": {
+        "source": { "enum": ["native", "reported", "not_observed"] },
+        "id": { "oneOf": [{"$ref": "#/$defs/modelId"}, {"type": "null"}] },
+        "identity": { "$ref": "#/$defs/modelIdentity" },
+        "provenance": { "oneOf": [{"$ref": "#/$defs/locator"}, {"type": "null"}] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "source": { "const": "not_observed" } } },
+          "then": {
+            "properties": {
+              "id": { "type": "null" },
+              "identity": { "const": "unknown" },
+              "provenance": { "type": "null" }
+            }
+          },
+          "else": {
+            "properties": {
+              "id": { "$ref": "#/$defs/modelId" },
+              "identity": { "enum": ["concrete", "alias"] },
+              "provenance": { "$ref": "#/$defs/locator" }
+            }
+          }
+        }
+      ]
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "provenance", "definition", "scope", "counters"],
+      "properties": {
+        "source": { "enum": ["native", "reported"] },
+        "provenance": { "$ref": "#/$defs/locator" },
+        "scope": { "const": "exclusive_attempt" },
+        "definition": { "$ref": "#/$defs/identifier" },
+        "counters": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "input_tokens": { "type": "integer", "minimum": 0 },
+            "cached_input_tokens": { "type": "integer", "minimum": 0 },
+            "output_tokens": { "type": "integer", "minimum": 0 },
+            "reasoning_tokens": { "type": "integer", "minimum": 0 },
+            "model_invocations": { "type": "integer", "minimum": 0 },
+            "tool_invocations": { "type": "integer", "minimum": 0 },
+            "elapsed_ms": { "type": "integer", "minimum": 0 },
+            "context_resets": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    }
+  }
+}

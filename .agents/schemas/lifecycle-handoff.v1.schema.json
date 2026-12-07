@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Software Factory lifecycle handoff v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "predecessor", "repository", "item", "stage", "base", "candidate", "contract", "gate_matrix", "findings", "claim", "recovery_ref", "owners", "next_action"],
+  "properties": {
+    "schema": { "const": "software-factory/lifecycle-handoff/v1" },
+    "id": { "$ref": "#/$defs/id" },
+    "predecessor": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] },
+    "repository": { "$ref": "#/$defs/text" },
+    "item": { "$ref": "#/$defs/text" },
+    "stage": { "enum": ["review", "repair", "terminal"] },
+    "base": { "$ref": "#/$defs/commit" },
+    "candidate": { "$ref": "#/$defs/commit" },
+    "contract": { "$ref": "#/$defs/text" },
+    "gate_matrix": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["stage", "result", "evidence"],
+        "properties": {
+          "stage": { "$ref": "#/$defs/text" },
+          "result": { "enum": ["pass", "fail", "not_run"] },
+          "evidence": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "evidence"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "evidence": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "claim": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "locator"],
+          "properties": {
+            "id": { "$ref": "#/$defs/id" },
+            "locator": { "$ref": "#/$defs/text" }
+          }
+        },
+        { "type": "null" }
+      ]
+    },
+    "recovery_ref": { "anyOf": [{ "$ref": "#/$defs/recoveryRef" }, { "type": "null" }] },
+    "owners": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["implementation", "review", "integration", "cleanup"],
+      "properties": {
+        "implementation": { "$ref": "#/$defs/text" },
+        "review": { "$ref": "#/$defs/text" },
+        "integration": { "$ref": "#/$defs/text" },
+        "cleanup": { "$ref": "#/$defs/text" }
+      }
+    },
+    "next_action": { "$ref": "#/$defs/text" },
+    "disposition": { "enum": ["landed", "withdrawn", "abandoned"] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "stage": { "const": "terminal" } } },
+      "then": { "required": ["disposition"], "properties": { "predecessor": { "$ref": "#/$defs/id" } } },
+      "else": { "not": { "required": ["disposition"] }, "properties": { "gate_matrix": { "minItems": 1 } } }
+    },
+    {
+      "if": { "properties": { "stage": { "const": "repair" } } },
+      "then": { "properties": { "findings": { "minItems": 1 } } }
+    }
+  ],
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}(?![\\s\\S])" },
+    "text": { "type": "string", "minLength": 1, "maxLength": 2048, "pattern": "^[^\\x00-\\x1f\\x7f]+(?![\\s\\S])" },
+    "commit": { "type": "string", "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})(?![\\s\\S])" },
+    "recoveryRef": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._/-]+:refs/[A-Za-z0-9._@/-]+(?![\\s\\S])"
+    },
+    "currentObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "item", "base", "candidate", "source", "claim_observation"],
+      "properties": {
+        "repository": { "$ref": "#/$defs/text" },
+        "item": { "$ref": "#/$defs/text" },
+        "base": { "$ref": "#/$defs/commit" },
+        "candidate": { "$ref": "#/$defs/commit" },
+        "source": { "$ref": "#/$defs/text" },
+        "handoff_id": { "$ref": "#/$defs/id" },
+        "claim_observation": { "enum": ["reconciled", "conflict", "unknown"] }
+      }
+    }
+  }
+}

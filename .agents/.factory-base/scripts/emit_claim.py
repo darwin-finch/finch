@@ -26,7 +26,7 @@ from datetime import datetime, timezone
 COMMIT_RE = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
 RFC3339_RE = re.compile(
     r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
-    r"(?:\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})\Z"
+    r"(?:\.[0-9]+)?(?:Z|[+]00:00)\Z"
 )
 REMOTE_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 
@@ -45,7 +45,7 @@ def valid_uuid(value: str, name: str) -> str:
         parsed = uuid.UUID(value)
     except ValueError as error:
         raise SystemExit(f"emit_claim: --{name.replace('_', '-')} must be a UUID") from error
-    if str(parsed) != value:
+    if str(parsed) != value or parsed.variant != uuid.RFC_4122 or parsed.version not in range(1, 9):
         raise SystemExit(f"emit_claim: --{name.replace('_', '-')} must be a canonical UUID")
     return value
 
@@ -100,7 +100,7 @@ def valid_remote_ref_locator(value: str, name: str, *, allow_none: bool = False)
             f"emit_claim: --{name.replace('_', '-')} must be remote-name:full-ref or none"
         )
     remote, ref = value.split(":", 1)
-    if not REMOTE_RE.fullmatch(remote) or not ref.startswith("refs/"):
+    if not REMOTE_RE.fullmatch(remote) or not re.fullmatch(r"refs/[A-Za-z0-9._@/-]+", ref):
         raise SystemExit(
             f"emit_claim: --{name.replace('_', '-')} must be remote-name:full-ref or none"
         )

@@ -48,6 +48,7 @@ def test_add_stdout_is_absolute_path(tmp_path: Path) -> None:
     assert path.is_dir()
     assert result.stdout == f"{path}\n"
     assert "HEAD is now" not in result.stdout
+    assert "Register the local workspace record" in result.stderr
 
 
 def test_remove_refuses_destructive_cleanup(tmp_path: Path) -> None:

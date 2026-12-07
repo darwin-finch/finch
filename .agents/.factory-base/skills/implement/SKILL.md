@@ -25,15 +25,17 @@ A tier is blast radius, not diff size. When two look defensible, pick the lower 
 
 - DO expect a tier-2/3 backlog-wrapper ticket to arrive with its solution contract already authored by `$backlog-grooming` (or `$coordinate` for a sibling workstream). Execute that contract; do not re-derive it.
 - DO write the short plan yourself, inline, for a direct, already-specified request with no dispatcher in front of you (below).
-- DO write the contract yourself if you are running at `strong` lane — the restriction below does not apply.
-- DO NOT author or rewrite a tier-2/3 contract yourself while running below `strong` lane. If a backlog-wrapper ticket arrives with no contract, or a thin one, stop and escalate — do not fill the gap. Report back to whatever dispatched you (`$backlog-loop` or `$coordinate`); it runs the `strong`-lane authoring step and resumes you via `resume_from` ([task packet](../../references/task-packet.md)).
+- DO write the contract yourself if you are running at `strong` lane — the restriction below does not apply. Apply the [proportional contract review](../../references/solution-contract.md#proportional-contract-review) before production edits.
+- DO NOT author or rewrite a tier-2/3 contract yourself while running below `strong` lane. If a backlog-wrapper ticket arrives with no contract, or a thin one, stop and escalate — do not fill the gap. Report back to whatever dispatched you (`$backlog-loop` or `$coordinate`); it runs the `strong`-lane authoring step and resumes or hands off the task according to the [task packet](../../references/task-packet.md).
 
 ## Direct request vs backlog wrapper
 
-- A direct, already-specified request skips issue and claim ceremony: the request plus a short plan is the contract.
+- A direct, already-specified request skips issue and claim ceremony: the request plus a short plan is the contract. Apply [proportional contract review](../../references/solution-contract.md#proportional-contract-review) when its risk warrants it.
 - For the [backlog wrapper](../../references/issue-readiness.md): confirm readiness, emit a [claim](../../references/work-claims.md) with `.agents/scripts/emit_claim.py` and post it, use `.agents/scripts/issue_worktree.sh`, then implement the already-authored contract. Preserve unrelated work. Hard-won coordination rules live with the claim protocol.
 
 ## Implement, prove, compress
+
+Every implementation worktree, including direct work, requires the [local workspace record](../../references/local-workspace-state.md) before edits. Keep the default checkout untouched until landing.
 
 - DO implement the accepted outcome only.
 - DO add outcome-appropriate proof: fail-before/pass-after at the visible boundary for a defect; equivalence, integration, and dependency-boundary proof for a refactor; reachability plus tests for a deletion; a usable downstream seam for enabling work.
@@ -53,5 +55,6 @@ A tier is blast radius, not diff size. When two look defensible, pick the lower 
 ## Hand off
 
 - DO NOT merge because the tests are green — `$review` is the only skill that lands.
-- DO report the exact commit, gates, remaining risks, requested lane, model actually selected, requested boundary-load record when applicable, and next action.
+- DO NOT apply a [live mutation](../../references/live-mutations.md) from a worktree or branch. Landing comes first, via `$review`.
+- DO report the exact commit, gates, remaining risks, requested lane, model evidence, requested boundary-load record when applicable, and next action. For deferred or cross-harness review, record the [portable lifecycle handoff](../../references/lifecycle-handoffs.md).
 - Sibling coordination belongs to `$coordinate`.

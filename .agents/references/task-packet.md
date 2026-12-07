@@ -2,7 +2,7 @@
 
 Give a collaborator enough context to act safely without making them reconstruct the project plan. Keep the packet proportional to the delegated change.
 
-Send the packet, not the coordinator's conversation history. Include only the files, interfaces, base revision, constraints, and proof relevant to the worker's bounded scope. Do not assign duplicate investigations or overlapping file or semantic scopes. Ask for conclusions and actionable diagnostics, not raw exploration logs, and keep independent coordinator work moving. Same-ticket repair uses the existing worker (`resume_from`), not a second packet. `$implement` packets share one byte-stable header; unique issue fields come last ([prompt cache](execution-efficiency.md)).
+Send the packet, not the coordinator's conversation history. Include only the files, interfaces, base revision, constraints, and proof relevant to the worker's bounded scope. Do not assign duplicate investigations or overlapping file or semantic scopes. Ask for conclusions and actionable diagnostics, not raw exploration logs, and keep independent coordinator work moving. Same-ticket repair resumes the existing worker when reachable and supported; otherwise use the [portable handoff](lifecycle-handoffs.md) after ownership reconciliation. `$implement` packets share one byte-stable header; unique issue fields come last ([prompt cache](execution-efficiency.md)).
 
 ## Minimum packet
 
@@ -10,7 +10,7 @@ This is the worker's literal prompt. Include, plainly, with no rationale attache
 
 - Item and accepted outcome: user-facing, refactoring, deletion, or downstream-enabling work.
 - Compact [solution contract](solution-contract.md) or equivalent accepted behavior, already authored — never ask a non-`strong` worker to write its own.
-- Repository, branch/worktree, starting commit, and exact allowed files.
+- Repository, branch/worktree, starting commit, and exact allowed files. For a created worktree, include its local workspace record locator and responsible writer.
 - For a backlog wrapper, the portable ASCII recovery locator (`remote-name:refs/...`), checkpoint-push authority, and terminal ref-disposition owner, deletion authority, and removal trigger. If recovery or push authority is absent, state that work remains local-only and cannot survive loss of the machine; do not describe it as crash-recoverable. Push authority never implies delete authority.
 - Dependencies, known risks, and work that must remain untouched.
 - Required regression and outcome-appropriate proof: user-visible, equivalence/integration/dependency, reference/reachability plus tests, or usable downstream seam.
@@ -22,7 +22,7 @@ This is the worker's literal prompt. Include, plainly, with no rationale attache
 - Model lane (`cheap` / `default` / `strong`) — never a vendor model or agent type.
 - Execution boundary: repository fixtures, temporary local state, loopback services, and any specifically authorized integrations; `repository-only` when the checkout and its tests suffice.
 - Context boundary: start the worker without inherited conversation history (`fork_turns="none"` when available) unless a named dependency requires a small, explicit excerpt.
-- Expected handoff: commit, changed files, **the gate matrix** (below), requested lane, model actually selected, failures, residual risks, and next action.
+- Expected handoff: commit, changed files, **the gate matrix** (below), requested lane, model evidence, failures, residual risks, and next action.
 
 DO NOT make the handoff repeat the item or pull-request history. Link durable evidence and report only the change, verification, remaining risk, ownership, and next action.
 
@@ -54,19 +54,19 @@ Name a lane, never a vendor model or agent type. Other people will open this tic
 | Lane | When |
 |------|------|
 | **cheap** | `$implement` and the cheap-model preflight below passes |
-| **strong** | `$review`, an independent verifier, `$implement` at tier 3, or contract-authoring in `$backlog-grooming`/`$coordinate` |
-| **default** | every other `$implement` |
+| **strong** | independent finding verification, tier-3 or high-reversal-cost review, `$implement` at tier 3, or contract-authoring in `$backlog-grooming`/`$coordinate` |
+| **default** | other `$implement` and bounded ordinary review investigations |
 
 - Pick the lane from role, risk tier, and the preflight below. Cost does not pick a model lane; it ranks the queue.
 - A cheaper model may draft or implement only when the packet could state the full contract in a page: explicit acceptance criteria already recorded on the item, no authority, credential, security, persistence, wire-format, concurrency, process-lifecycle, or release impact, and allowed files and proof named exactly. Suitable work is mechanical prose, comments, formatting, narrowly scoped test-only edits, and small flagged repairs.
 - Give that worker the same packet shape as any other.
-- DO NOT let a worker running below `strong` lane author or rewrite a solution contract, however small, when one is missing or thin. Stop and escalate instead of improvising, the same as any other higher-risk surface: a behavior change, an ambiguity, a failing pre-existing gate, a scope mismatch, or a missing or thin contract. This applies to every non-`strong` lane, not only `cheap`. Escalation reports back to the dispatcher, which runs the `strong`-lane authoring step and resumes the same worker via `resume_from` — not a second packet.
+- DO NOT let a worker running below `strong` lane author or rewrite a solution contract, however small, when one is missing or thin. Stop and escalate instead of improvising, the same as any other higher-risk surface: a behavior change, an ambiguity, a failing pre-existing gate, a scope mismatch, or a missing or thin contract. This applies to every non-`strong` lane, not only `cheap`. Escalation reports back to the dispatcher, which runs the `strong`-lane authoring step and resumes the same worker via `resume_from` when reachable and supported; otherwise reconstruct a bounded handoff.
 - The coordinator or designated reviewer still owns triage, acceptance, review, integration, and every external message. A cheap worker's success signal is never proof a ticket is safe or complete.
-- `$review` is independent perspectives and verification, not a bigger model. Run the protocol on the model this session has.
+- `$review` is independent perspectives and verification, not a bigger model. Select review investigation lanes from role and risk, not a fixed cheap-to-strong pass sequence; independent finding verification remains strong. If selection is unavailable, use the fallback below.
 
 ### Resolving a lane to an actual model
 
-- DO resolve the packet's lane to a concrete model before calling the native delegation mechanism — a lane recorded in a packet and never resolved has no effect. `$backlog-loop` and `$coordinate` do this resolution; see the harness doc.
+- Before any native delegation or resume, resolve the lane through the active harness and follow [execution evidence](execution-evidence.md), including dispatch intent and terminal observation. This applies to contract authoring, discovery, review, verification, repair and implementation. A lane written into a packet is not evidence of model selection.
 - DO load `.agents/harnesses/<active harness>.md` for the exact per-harness mechanism (an agent-type definition file carrying the model choice, referenced by lane name at dispatch time).
 - The consuming repo's `AGENTS.md` may additionally map lanes to a spawn slug this harness understands. This kernel does not choose or ship a vendor model itself.
-- DO NOT silently substitute when the harness cannot select the requested lane. If the named lane's agent definition doesn't exist yet, inherit the current model and report `requested <lane>, ran <actual>`.
+- DO NOT silently substitute when the harness cannot select the requested lane. Inherit according to the documented harness fallback and record its provenance; do not label configured or reported models as natively observed. Report missing observation explicitly.

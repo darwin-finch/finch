@@ -47,6 +47,9 @@ for path in \
     .agents/references/queue.md \
     .agents/references/parallel-coordination.md \
     .agents/references/boundary-load.md \
+    .agents/references/live-mutations.md \
+    .agents/references/execution-evidence.md \
+    .agents/references/lifecycle-handoffs.md \
     .agents/binding \
     .agents/bindings/github.md \
     .agents/bindings/pyramid.md \
@@ -54,13 +57,23 @@ for path in \
     .agents/harnesses/claude-code.md \
     .agents/harnesses/codex.md \
     .agents/harnesses/grok-build.md \
+    .agents/harnesses/antigravity.md \
+    .agents/harnesses/capabilities.md \
     .agents/schemas/subsystem-manifest.v1.schema.json \
     .agents/schemas/boundary-load-evidence.v1.schema.json \
     .agents/schemas/local-workspace-state.v1.schema.json \
     .agents/scripts/boundary_load.py \
     .agents/scripts/boundary_path_hook.py \
     .agents/scripts/codex_boundary_hook.py \
+    .agents/schemas/execution-evidence.v1.schema.json \
+    .agents/schemas/lifecycle-handoff.v1.schema.json \
+    .agents/scripts/execution_evidence.py \
+    .agents/scripts/lane_audit.py \
+    .agents/scripts/codex_execution_observation.py \
+    .agents/scripts/lifecycle_queue.py \
     .agents/scripts/test_local_workspace_state.py \
+    .agents/scripts/workspace_state.py \
+    .agents/scripts/test_workspace_state.py \
     .agents/scripts/ticket_poset.py \
     .agents/scripts/ticket_triage.py
 do
@@ -88,6 +101,7 @@ require_pattern "enabling work proves a downstream seam" 'enabling work[^.]{0,10
 require_pattern "architectural boundaries support local reasoning" 'narrow deliberate facade[^.]{0,180}dependency direction' "$DOCS"
 require_pattern "cost of reversal is the shape test" 'cost of reversal' "$DOCS"
 require_pattern "shape perspective is selected for models" 'Shape[^.]{0,80}cost of reversal|shape questions' "$DOCS"
+require_pattern "live mutations come from a landed default-branch commit" 'live systems only from a landed commit[^.]{0,80}default branch' "$DOCS"
 require_pattern "review is the only skill that lands" 'only skill that lands' "$DOCS"
 require_pattern "packets name a model lane" 'model lane' "$DOCS"
 require_pattern "cost does not pick a model lane" 'cost does not pick' "$DOCS"
@@ -184,9 +198,9 @@ require_pattern "local state rejects root cleanup targets" 'absolute, lexically 
 require_pattern "recovery refs are unambiguous locators" 'recovery ref is the unambiguous portable ASCII locator `remote-name:refs/\.\.\.`' "$LOCAL_STATE_TEXT"
 require_pattern "null recovery refs cannot have authority" 'null `remote_recovery_ref`[^.]{0,160}authority to be false' "$LOCAL_STATE_TEXT"
 require_pattern "cleanup fetches without pruning" 'Fetch that remote without pruning[^.]{0,180}fast-forward the corresponding local default branch' "$CLAIM_TEXT"
-require_pattern "cleanup inventories refs before fetch" 'Before any fetch[^.]{0,180}inventory the workspace.s current local, recovery, and remote-tracking tips' "$CLAIM_TEXT"
-require_pattern "cleanup anchors unique tips" 'Anchor every potentially unique tip under a globally unique `refs/salvage/' "$CLAIM_TEXT"
-require_pattern "salvage refs are create-only" 'compare-and-swap creation against the zero object id[^.]{0,100}never reuse or overwrite a salvage ref' "$CLAIM_TEXT"
+require_pattern "cleanup inventories refs before fetch" 'Before a landing or cleanup fetch[^.]{0,180}inventory the affected local, recovery and remote-tracking tips' "$CLAIM_TEXT"
+require_pattern "cleanup anchors unique tips" 'anchor every potentially unique intentional commit under a globally unique `refs/salvage/' "$CLAIM_TEXT"
+require_pattern "salvage refs are create-only" 'Create the ref against the zero object id[^.]{0,100}never reuse or overwrite one' "$CLAIM_TEXT"
 require_pattern "accepted cleanup verifies the fetched landed branch" 'For accepted work[^.]{0,100}verify the change on the fetched landed branch' "$CLAIM_TEXT"
 require_pattern "cleanup precedes completion" 'complete these steps before declaring[^.]{0,100}complete' "$CLAIM_TEXT"
 require_pattern "cleanup quiesces resources before worktrees" 'verify its immutable instance identity[^.]{0,180}stop it[^.]{0,100}verify it stopped' "$CLAIM_TEXT"

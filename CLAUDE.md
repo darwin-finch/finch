@@ -270,6 +270,12 @@ For multi-step or delegated work, follow
 Parallelism and token efficiency never reduce required proof, testing, review, safety, or user
 value, and hard token budgets must not truncate work or evidence.
 
+### Software Factory Conventions
+
+- **Vendored kernel**: `.agents/` holds the `software-factory` kernel (`tracker: github` in `.agents/binding`) alongside Finch-specific skills (`finch-backlog*`, `finch-ticket-creation`).
+- **Build & test concurrency**: serialize heavy Cargo compilations with `.agents/skills/finch-backlog/scripts/with-cargo-slot` and reclaim stale workspace build dirs with `.agents/skills/finch-backlog/scripts/reclaim-cargo-targets`. Always run Brain/daemon/TUI tests through `./scripts/test_brains.sh`.
+- **Workspace state & cleanup**: register every linked worktree per `.agents/references/local-workspace-state.md` before editing or dispatching; coordinator cleanup removes workspace-local `target/` build products and verifies supervised test processes have exited by recorded identity (never `pkill -f`).
+
 ## Release Process
 
 Follow the steps in [`CONTRIBUTING.md`](CONTRIBUTING.md#release-process). Do not describe a release

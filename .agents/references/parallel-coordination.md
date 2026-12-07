@@ -23,7 +23,7 @@ Start bounded workers with a fresh, context-minimized session and a self-contain
 
 Prefer a shallow topology: coordinator to subsystem workers, followed by explicit integration and verification. A worker may further delegate only a truly independent subproblem while preserving the same scope, authority, and handoff obligations.
 
-Track worker outcomes as `running`, `evidence_returned`, or `scheduling_failed`, and rebuild the wait set for workers this coordinator launched from its live agent registry before each wait. That registry is not a cross-harness ownership inventory; reconcile repository-wide durable claims through [work-claims](work-claims.md) before dispatch. An ended worker with no evidence becomes `scheduling_failed` and leaves the wait set; never resume it. Reconstruct the same authorized task from the frozen revision and observable invariant in a fresh context. The parent is blocked only when the same concrete impasse recurs for at least three consecutive parent-goal turns after fresh assignment, safe local execution, and every other ready dependency are exhausted.
+Track worker wait-set states as `running`, `evidence_returned`, or `ended_without_evidence`, and rebuild the wait set for workers this coordinator launched from its live agent registry before each wait. That registry is not a cross-harness ownership inventory; reconcile repository-wide durable claims through [work-claims](work-claims.md) before dispatch. An ended worker with no evidence leaves the wait set as `ended_without_evidence`; record the separate [execution outcome](execution-evidence.md#before-dispatch) according to whether execution was observed. Never resume that worker. Reconstruct the same authorized task from the frozen revision and observable invariant in a fresh context. The parent is blocked only when the same concrete impasse recurs for at least three consecutive parent-goal turns after fresh assignment, safe local execution, and every other ready dependency are exhausted.
 
 Do not delegate duplicate investigations or overlapping file or semantic scopes. While workers run, the coordinator advances independent integration, verification, or ready work rather than narrating or polling.
 
@@ -49,7 +49,7 @@ A poset of tickets produces dependency-ordered waves. Treat that as a pool, not 
 - When one worker's handoff is integrated, immediately dispatch the next highest eligible item from a refreshed frontier. Never wait for a whole wave to finish, and never treat two items that merely appear in the same wave as related.
 - Refresh after every integration or status change: landing one item can make dependents eligible and can retire items a human moved or canceled.
 - File and semantic overlaps impose a scheduling mutex even when both items are dependency-eligible.
-- Do not let pool position override a human decision about safety, value, ownership, or a newly discovered dependency. The frontier is an ordering, not an authority engine.
+- Do not let pool position override a human decision about safety, value, ownership, or a newly discovered dependency. The frontier is an ordering, not an authority engine. For a consuming repo's explicit downstream WIP ceiling, use the [lifecycle report](lifecycle-handoffs.md) alongside the implementation frontier and prioritize draining downstream stages before adding implementation. Reconcile claims and currentness before treating either as dispatchable; incomplete evidence is not an empty queue. Do not invent capacity limits.
 
 ## Integration
 

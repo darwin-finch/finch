@@ -23,14 +23,14 @@ If the candidate changes during a round, discard that round and restart at the n
 
 ## Workflow
 
-1. Inspect `git diff <base>...<tip>` and select every relevant perspective from the protocol. **Test quality is always selected. Shape is selected when the diff touches models, persistence, public formats, or module boundaries.**
-2. Give each selected perspective an independent pass. Do not seed one reviewer with another reviewer's conclusions. Review is the protocol, not a model pick.
-3. For each candidate finding, use a separate independent verifier whose task is to test the finding and actively seek counterevidence in guards, preconditions, callers, and platform contracts. Verifier packets use lane `strong` ([task-packet](../../references/task-packet.md)); inherit and report if this harness cannot select it.
-4. Label verified defects `CONFIRMED`, unresolved concerns `PLAUSIBLE`, and disproven recurring concerns `SETTLED` with their counterevidence and validity premise. Only confirmed findings block integration.
-5. Repair confirmed same-contract product findings narrowly, rerun affected tests, freeze the new exact commit, and begin a fresh round. Test-only gaps become owned follow-ups; they do not open a further round.
-6. Converge when a round's confirmed findings are each either a repaired product defect or a recorded test-only gap. If the patch keeps growing, repeats the same failure class, or stops making meaningful progress, split or stack it rather than hiding findings.
-7. File new work discovered in review — a missing hole, a third copy of a pattern, a bug in the same area — through `$ticket-creation`. Do not silently widen the candidate.
-8. Record the exact reviewed commit, perspectives, findings, verification scenarios, tests, residual risks, requested lane, model actually selected, and verdict next to the change.
+Register any review, verifier, mutant or probe worktree using [local workspace state](../../references/local-workspace-state.md) before executing checks. Before delegating, run the [execution evidence session preflight](../../references/execution-evidence.md) if this session has not done it already.
+
+1. Inspect `git diff <base>...<tip>` and use the protocol's [perspective coverage and grouping](../../references/review-protocol.md#review-the-actual-risk).
+2. Run independent discovery and [finding verification](../../references/review-protocol.md#record-actionable-findings). Each finding has a different verifier; choose and resolve lanes through [task-packet](../../references/task-packet.md).
+3. Label verified defects `CONFIRMED`, unresolved concerns `PLAUSIBLE`, and disproven recurring concerns `SETTLED` with counterevidence and validity premises. Disposition each finding by the protocol's obligation rules.
+4. Follow [repair and convergence](../../references/review-protocol.md#stop-on-a-rule-not-on-fatigue). For a repair deferred or delegated to another harness, record a [portable lifecycle handoff](../../references/lifecycle-handoffs.md). Use the incremental evidence pilot only when explicitly opted into and eligible. Required proof cannot be deferred as optional test debt.
+5. File new work discovered in review through `$ticket-creation`; do not silently widen the candidate.
+6. If this review retires a recorded candidate lineage, record its [terminal disposition](../../references/lifecycle-handoffs.md#record-and-supersede). Record the exact reviewed commit, perspectives (including any carried evidence and its revalidation), findings, verification scenarios, tests, residual risks, requested lanes, model evidence and verdict next to the change.
 
 Split only independently provable work. Stack when each intermediate state is safe to land and the whole would not get a real review. Large diffs attract the same number of findings as small ones.
 
@@ -39,6 +39,7 @@ Split only independently provable work. Stack when each intermediate state is sa
 - A green test suite is not live-service, economic, access-control, or distributed-systems conformance unless it exercises that boundary.
 - Run candidate code only within the execution boundary stated by its task packet.
 - Do not mutate the frozen candidate from a reviewer context.
-- Do not integrate with an unresolved confirmed finding.
-- Land only from this skill, per the loaded binding's land rule.
-- Review evidence belongs to the exact commit; production edits invalidate it.
+- Do not integrate with an unresolved confirmed blocker or missing required proof.
+- Land only from this skill, per the loaded binding's land rule. Follow [pre-fetch preservation](../../references/work-claims.md#pre-fetch-preservation) before a landing fetch.
+- Applied-but-unlanded configuration, or a saved plan awaiting apply, is a blocking finding. After landing, apply from the default branch ([live mutations](../../references/live-mutations.md)).
+- Verdicts belong to the exact commit; a production edit invalidates the verdict. Carry supporting evidence only under the protocol's explicit revalidation rules.

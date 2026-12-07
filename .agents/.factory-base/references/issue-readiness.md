@@ -23,10 +23,10 @@ For a small documentation fix this can be a paragraph. More detail is justified 
 Use only the state needed to make the next action clear:
 
 - `NEEDS_SPECIFICATION`: the outcome or a required decision is missing. Name the question, decision owner, and smallest investigation. A proposal (incomplete intake, or a pile of similar reports) stays here until a human accepts the node; grooming and the loop must not dispatch it.
-- `READY`: a human has accepted the node; the outcome, boundaries, proof, and responsible people are clear enough to implement, and a strong-lane-authored [solution contract](solution-contract.md) is on the item — not merely fields extracted toward one. `$implement` at `default`/`cheap` lane must not be the first to write it.
+- `READY`: a human has accepted the node; the outcome, boundaries, proof, and responsible people are clear enough to implement, and a proportionally reviewed, strong-lane-authored [solution contract](solution-contract.md) is on the item — not merely fields extracted toward one. `$implement` at `default`/`cheap` lane must not be the first to write it.
 - `IN_PROGRESS`: claimed implementation is underway on an isolated branch/worktree.
 - `REPAIR_IN_PROGRESS`: review found same-contract work that is being corrected.
-- `READY_TO_MERGE`: blockers are zero, one clean review of the current candidate passed, and affected gates pass after integrating current main.
+- `READY_TO_MERGE`: blockers are zero and the exact candidate meets the [review integration gate](review-protocol.md#integration-gate), including required proof and current-main affected gates.
 - `BLOCKED_EXTERNAL`: a named external condition prevents the next action. Record the condition, who controls it, what is preserved, and what can proceed independently.
 - `INFEASIBLE`: evidence shows the outcome cannot be delivered under accepted constraints. Record the contradiction and the smallest constraint change that would help.
 - `DECLINED`: the accountable owner chooses not to pursue a feasible outcome. Record the reason, consequences, and preservation plan.
